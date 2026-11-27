@@ -1,39 +1,46 @@
 # Minijob Mailer
 
-Schulprojekt am Berufskolleg Lübbecke (FOS Informatik, freies Projekt im Zweierteam).
+Ein Python-Projekt für die Suche nach Betrieben in der Nähe eines Orts.
+Das Programm ermittelt Koordinaten über OpenStreetMap, sucht passende Betriebe
+über Overpass und kann über eine lokale SMTP-Konfiguration eine Testmail senden.
 
-Der Minijob Mailer soll bei der Suche nach einem Minijob helfen: Man gibt einen Ort und einen Umkreis ein, das Tool sucht über OpenStreetMap Betriebe in der Nähe und erstellt aus einer eigenen Vorlage für jeden Betrieb eine Bewerbungsanfrage. Jede Mail wird einzeln freigegeben und danach mit Pause über das eigene Mail-Konto verschickt.
+Das Projekt entsteht als Schulprojekt am Berufskolleg Lübbecke
+(FOS Informatik, freies Projekt im Zweierteam).
+Entwickelt wird das Projekt von Misha (Mykhailo Panchenko) und Niklas (Niklas Metzger).
 
 ## Team
 
 | Person | Schwerpunkt |
 |---|---|
-| Niklas Metzger | Betriebssuche über OpenStreetMap, Weboberfläche |
-| Mykhailo Panchenko | Mail-Versand über SMTP, Vorlage, Versand-Warteschlange |
+| Niklas Metzger | Betriebssuche über OpenStreetMap, Konsolenprogramm |
+| Mykhailo Panchenko | Mail-Versand über SMTP |
 
-## Stand
+## Aktueller Funktionsumfang
 
-Das Projekt ist in Arbeit. Bisher gibt es zwei einzelne Bausteine, die noch nicht miteinander verbunden sind.
+- Ort über die Nominatim-API in Koordinaten umwandeln
+- Betriebe in einem frei wählbaren Umkreis über Overpass suchen
+- Name, Adresse, Website und E-Mail-Adresse der gefundenen Einträge anzeigen
+- Eine Testmail über Gmail-SMTP versenden
 
-| Datei | Was sie macht |
+| Datei | Aufgabe |
 |---|---|
-| `citycoordinates.py` | Funktion `get_coordinates(city)`: fragt Nominatim (OpenStreetMap) ab und gibt Breitengrad und Längengrad eines Ortes zurück |
-| `test.py` | Verschickt eine Testmail per SMTP an die eigene Adresse |
+| `citycoordinates.py` | Ermittelt Längen- und Breitengrad für einen Ortsnamen |
+| `overpass_search.py` | Sucht Shops und ausgewählte Gastronomie-/Dienstleistungseinträge |
+| `main.py` | Konsolenprogramm zum Zusammenspiel von Orts- und Betriebssuche |
+| `test.py` | Sendet eine einfache Testmail an die konfigurierte Adresse |
 
-Geplant (siehe Projektplan):
+## Voraussetzungen
 
-- [ ] Betriebe im Umkreis über die Overpass-API suchen
-- [ ] Mail-Vorlage mit Platzhaltern und Vorschau pro Betrieb
-- [ ] Versand-Warteschlange mit Pause, Tageslimit und Sperrliste
-- [ ] Weboberfläche mit Flask: suchen, freigeben, senden, Status sehen
+- Python 3
+- Internetzugang
+- Für den Mail-Test: ein Gmail-Konto mit App-Passwort
 
 ## Installation
-
-Voraussetzung ist Python 3 und Git.
 
 ```bash
 git clone https://github.com/NiklasM-foss/minijob-mailer.git
 cd minijob-mailer
+
 python -m venv .venv
 ```
 
@@ -47,62 +54,70 @@ source .venv/bin/activate
 .venv\Scripts\Activate.ps1
 ```
 
-Pakete installieren:
+Abhängigkeiten installieren:
 
 ```bash
-pip install -r requirements.txt
-pip install requests
+python -m pip install -r requirements.txt
 ```
-
-`requests` steht noch nicht in der `requirements.txt` und muss deshalb im Moment extra installiert werden.
 
 ## Konfiguration
 
-Zugangsdaten stehen nur in einer lokalen Datei `.env` im Projektordner. Diese Datei wird nicht ins Repository hochgeladen.
+Die Zugangsdaten gehören in eine lokale `.env`-Datei im Projektordner.
+Diese Datei ist über `.gitignore` vom Repository ausgeschlossen.
 
 ```bash
 cp .env.example .env
 ```
 
-Inhalt der `.env`:
+`DEBUG=false`
 
-```
-DEBUG=false
-SMTP_USER=deine.adresse@gmail.com
-SMTP_PASS=dein-app-passwort
-```
+`SMTP_USER=deine.adresse@gmail.com`
+
+`SMTP_PASS=dein-app-passwort`
 
 | Variable | Bedeutung |
 |---|---|
-| `DEBUG` | Bei `true` fragt `get_coordinates` den Ort in der Konsole ab und gibt die Antwort von Nominatim aus |
-| `SMTP_USER` | Mail-Adresse, mit der gesendet wird. Die Testmail geht an dieselbe Adresse |
-| `SMTP_PASS` | Passwort für den SMTP-Login |
+| `DEBUG` | Bei `true` gibt `citycoordinates.py` zusätzliche Debug-Ausgaben aus |
+| `SMTP_USER` | Gmail-Adresse für den SMTP-Login und Empfänger der Testmail |
+| `SMTP_PASS` | Gmail-App-Passwort, nicht das normale Konto-Passwort |
 
-`test.py` ist fest auf Gmail eingestellt (`smtp.gmail.com`, Port 465, SSL). Gmail braucht dafür ein App-Passwort, das normale Konto-Passwort funktioniert nicht.
+Das App-Passwort muss in den Google-Kontoeinstellungen in der zweistufigen
+Verifizierung erstellt werden. Den Namen des Gmail-Kontos nicht in
+öffentliche Repositories oder Commits aufnehmen.
 
 ## Starten
 
-Testmail verschicken:
+Betriebssuche im Konsolenmodus:
+
+```bash
+python main.py
+```
+
+Das Programm fragt zuerst einen Ort und danach den Umkreis in Kilometern ab.
+Ohne Umkreisangabe wird standardmäßig ein Radius von 2 km verwendet.
+
+Testmail senden:
 
 ```bash
 python test.py
 ```
 
-Bei Erfolg erscheint `Gesendet`, sonst `Fehler:` mit der Fehlermeldung.
+Bei Erfolg zeigt das Programm `Gesendet`, bei einem Fehler `Fehler:` mit
+der Fehlermeldung.
 
-Koordinaten eines Ortes abfragen:
+## Hinweise zu den APIs
 
-```bash
-python -c "from citycoordinates import get_coordinates; print(get_coordinates('Lübbecke'))"
-```
+- Nominatim wird für die Umwandlung von Ortsnamen verwendet.
+- Overpass wird parallel über mehrere öffentliche API-Endpunkte abgefragt.
+- Die Abfragen sollten nicht missbräuchlich oder in zu großer Häufigkeit
+  wiederholt werden.
+- Kartendaten werden von OpenStreetMap-Mitwirkenden bereitgestellt und stehen
+  unter der Lizenz ODbL.
 
-## Bekannte Probleme
+## Datenschutz und verantwortliche Nutzung
 
-- `get_coordinates` bricht mit einem Fehler ab, wenn kein Ort gefunden wird oder die Anfrage fehlschlägt, weil dann kein Rückgabewert vorhanden ist.
-- `.env.example` enthält bisher nur `debug`, die SMTP-Variablen fehlen dort noch.
-
-## Hinweise zur Nutzung
-
-- Getestet wird nur mit eigenen Mail-Adressen. Im Rahmen des Projekts gehen keine Mails an fremde Betriebe.
-- Nominatim erlaubt höchstens eine Anfrage pro Sekunde und verlangt einen eigenen User-Agent. Beides bitte einhalten.
-- Kartendaten © OpenStreetMap-Mitwirkende, Lizenz ODbL.
+- `.env` nur lokal speichern und niemals committen.
+- Die Testmail wird ausschließlich an `SMTP_USER` gesendet.
+- Das Projekt sendet aktuell keine Bewerbungen an gefundene Betriebe.
+- Vor dem Einsatz eines automatisierten Mailversands sollten Einwilligung,
+  Datenschutz, Anbieterlimits und geltende Regeln geprüft werden.
