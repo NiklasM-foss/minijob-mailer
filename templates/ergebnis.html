@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Suchergebnisse</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
+</head>
+<body>
+    <h1>Suchergebnis</h1>
+    <p>Gesucht in Ort: <strong>{{ ort }}</strong></p>
+    <p>Im Umkreis von: <strong>{{ umkreis }} km</strong></p>
+    <p>Gefundene Betriebe: <strong>{{ betriebe | length }}</strong></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Adresse</th>
+                <th>E-Mail</th>
+                <th>Website</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in betriebe %}
+            <tr>
+                <td>{{ b.name }}</td>
+                <td>{{ b.address }}</td>
+                <td>
+                    {% if b.email %}
+                        <a href="mailto:{{ b.email }}">{{ b.email }}</a>
+                    {% else %}
+                        keine Mail gefunden
+                    {% endif %}
+                </td>
+                <td>
+                    {% if b.website %}
+                        <a href="{{ b.website }}" target="_blank">{{ b.website }}</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p style="margin-top: 20px;">
+        <a href="/">Zurück zur Suche</a>
+    </p>
+</body>
+</html>
