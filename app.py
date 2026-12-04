@@ -1,4 +1,4 @@
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 import citycoordinates
 import overpass_search
 import speicher
@@ -21,6 +21,24 @@ def lese_umkreis(text):
     if umkreis <= 0:
         return STANDARD_UMKREIS
     return min(umkreis, MAX_UMKREIS)
+
+
+def ist_mail_adresse(text):
+    """Grobe Prüfung: genau ein @, davor etwas, dahinter eine Domain mit Punkt, keine Leerzeichen."""
+    if " " in text or text.count("@") != 1:
+        return False
+    name, domain = text.split("@")
+    if name == "" or "." not in domain:
+        return False
+    return not domain.startswith(".") and not domain.endswith(".")
+
+
+def hole_suche_und_betrieb(nr):
+    """Lädt die gespeicherte Suche und den Betrieb mit der Nummer nr (ab 0)."""
+    suche = speicher.lade_suche()
+    if suche is None or nr < 0 or nr >= len(suche["betriebe"]):
+        abort(404)
+    return suche, suche["betriebe"][nr]
 
 
 def zeige_ergebnis(suche, fehler=None):
@@ -92,6 +110,26 @@ def ergebnis():
     if suche is None:
         return redirect(url_for("index"))
     return zeige_ergebnis(suche)
+
+
+# ---------------------------------------------------------------- Mail nachtragen, Vorlage, Vorschau, Freigabe (AP7)
+
+@app.route("/betrieb/<int:nr>/mail", methods=["POST"])
+def mail_speichern(nr):
+    suche, betrieb = hole_suche_und_betrieb(nr)
+    mail = request.form.get("email", "").strip()
+
+    if mail and not ist_mail_adresse(mail):
+        return zeige_ergebnis(suche, fehler=f"'{mail}' ist keine gültige Mail-Adresse ({betrieb['name']}).")
+
+    neue_mail = mail or None
+    if neue_mail != betrieb["email"]:
+        betrieb["email"] = neue_mail
+        betrieb["freigegeben"] = False  # die Freigabe galt für die alte Adresse
+        speicher.speichere_suche(suche)
+
+    ziel = url_for("ergebnis", nur_mail=request.args.get("nur_mail"))
+    return redirect(f"{ziel}#b{nr}")
 
 
 # 3. Die App starten
