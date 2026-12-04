@@ -1,0 +1,144 @@
+body {
+    font-family: sans-serif;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+    max-width: 1200px;
+    line-height: 1.4;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+label.haken {
+    font-weight: normal;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+    font: inherit;
+    padding: 6px 8px;
+    border: 1px solid #999;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.suchformular input[type="text"],
+.vorlage input[type="text"],
+.vorlage textarea {
+    width: 100%;
+    max-width: 560px;
+    display: block;
+}
+
+button {
+    font: inherit;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+.suchformular button,
+.vorlage button {
+    display: block;
+    margin-top: 16px;
+}
+
+.klein {
+    font-size: 0.9em;
+    color: #555;
+}
+
+.meldung {
+    padding: 8px 12px;
+    border-left: 4px solid;
+}
+
+.fehler {
+    border-color: #b00020;
+    background-color: #fdecee;
+}
+
+.hinweis {
+    border-color: #1b6e2d;
+    background-color: #eaf6ec;
+}
+
+/* Die Tabelle darf auf schmalen Fenstern seitlich scrollen, die Seite selbst nicht */
+.tabelle {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background-color: #f4f4f4;
+}
+
+.mailfeld {
+    display: flex;
+    gap: 6px;
+}
+
+.mailfeld input {
+    width: 15em;
+    min-width: 9em;
+}
+
+/* Lange Adressen (z. B. Filialseiten) abschneiden statt die Tabelle zu sprengen */
+td.web a {
+    display: inline-block;
+    max-width: 16em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+.frei {
+    display: block;
+    color: #1b6e2d;
+    font-weight: bold;
+}
+
+.mail {
+    border: 1px solid #ccc;
+    padding: 4px 16px 16px;
+    max-width: 720px;
+}
+
+.mailtext {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-top: 1px solid #ccc;
+    padding-top: 12px;
+}
+
+.blaettern {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 24px;
+}

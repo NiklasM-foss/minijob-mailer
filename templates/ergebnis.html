@@ -1,30 +1,26 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <title>Suchergebnisse</title>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid #ccc;
-            padding: 8px 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #f4f4f4;
-        }
-    </style>
-</head>
-<body>
-    <h1>Suchergebnis</h1>
-    <p>Gesucht in Ort: <strong>{{ ort }}</strong></p>
-    <p>Im Umkreis von: <strong>{{ umkreis }} km</strong></p>
-    <p>Gefundene Betriebe: <strong>{{ betriebe | length }}</strong></p>
+{% extends "layout.html" %}
+{% block titel %}Betriebe{% endblock %}
 
+{% block inhalt %}
+<h1>Suchergebnis</h1>
+<p>
+    Gesucht in Ort: <strong>{{ suche.ort }}</strong>,
+    im Umkreis von: <strong>{{ suche.umkreis }} km</strong>
+</p>
+<p>
+    Gefundene Betriebe: <strong>{{ suche.betriebe | length }}</strong>,
+    mit Mail-Adresse: <strong>{{ anzahl_mail }}</strong>
+</p>
+<p>
+    {% if nur_mail %}
+    <a href="{{ url_for('ergebnis') }}">Alle Betriebe zeigen</a>
+    {% else %}
+    <a href="{{ url_for('ergebnis', nur_mail=1) }}">Nur Betriebe mit Mail-Adresse zeigen</a>
+    {% endif %}
+</p>
+
+{% if zeilen %}
+<div class="tabelle">
     <table>
         <thead>
             <tr>
@@ -35,31 +31,32 @@
             </tr>
         </thead>
         <tbody>
-            {% for b in betriebe %}
-            <tr>
+            {% for nr, b in zeilen %}
+            <tr id="b{{ nr }}">
                 <td>{{ b.name }}</td>
                 <td>{{ b.address }}</td>
                 <td>
                     {% if b.email %}
-                        <a href="mailto:{{ b.email }}">{{ b.email }}</a>
+                    <a href="mailto:{{ b.email }}">{{ b.email }}</a>
                     {% else %}
-                        keine Mail gefunden
+                    keine Mail gefunden
                     {% endif %}
                 </td>
-                <td>
-                    {% if b.website %}
-                        <a href="{{ b.website }}" target="_blank">{{ b.website }}</a>
+                <td class="web">
+                    {% if b.website and b.website.startswith('http') %}
+                    <a href="{{ b.website }}" target="_blank" rel="noopener">{{ b.website }}</a>
                     {% else %}
-                        -
+                    -
                     {% endif %}
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+</div>
+{% else %}
+<p>Keine Betriebe in dieser Ansicht.</p>
+{% endif %}
 
-    <p style="margin-top: 20px;">
-        <a href="/">Zurück zur Suche</a>
-    </p>
-</body>
-</html>
+<p><a href="{{ url_for('index') }}">Zurück zur Suche</a></p>
+{% endblock %}

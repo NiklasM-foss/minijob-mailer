@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titel %}Minijob Mailer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <strong>Minijob Mailer</strong>
+        <a href="{{ url_for('index') }}">Suche</a>
+        <a href="{{ url_for('ergebnis') }}">Betriebe</a>
+    </nav>
+
+    {% if fehler %}
+    <p class="meldung fehler">{{ fehler }}</p>
+    {% endif %}
+    {% if hinweis %}
+    <p class="meldung hinweis">{{ hinweis }}</p>
+    {% endif %}
+
+    {% block inhalt %}{% endblock %}
+</body>
+</html>

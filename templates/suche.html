@@ -1,1 +1,35 @@
-<form action="/suche" method="POST"><input type="text" name="ort"> <input type="number" name="umkreis" placeholder="2"> <button type="submit">Suchen</button></form>
+{% extends "layout.html" %}
+{% block titel %}Suche{% endblock %}
+
+{% block inhalt %}
+<h1>Betriebe suchen</h1>
+
+<form action="{{ url_for('suche') }}" method="post" class="suchformular">
+    <label for="ort">Ort</label>
+    <input type="text" id="ort" name="ort" value="{{ ort or '' }}" autofocus>
+
+    <label for="umkreis">Umkreis in km</label>
+    <input type="number" id="umkreis" name="umkreis" value="2" min="0.5" max="10" step="0.5">
+
+    <label class="haken">
+        <input type="checkbox" name="neu_laden" value="1">
+        Neu von OpenStreetMap laden, auch wenn diese Suche schon gespeichert ist
+    </label>
+
+    <button type="submit">Suchen</button>
+</form>
+
+<p class="klein">Die Suche kann bis zu einer Minute dauern.</p>
+
+{% if letzte %}
+<h2>Gespeicherte Suche</h2>
+<p>
+    {{ letzte.ort }}, {{ letzte.umkreis }} km, {{ letzte.betriebe | length }} Betriebe.
+    <a href="{{ url_for('ergebnis') }}">Öffnen</a>
+</p>
+<p class="klein">
+    Eine neue Suche ersetzt die gespeicherte. Nachgetragene Mail-Adressen und Freigaben gehen dabei verloren,
+    die Vorlage bleibt.
+</p>
+{% endif %}
+{% endblock %}
