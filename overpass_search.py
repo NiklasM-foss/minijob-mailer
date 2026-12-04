@@ -101,8 +101,9 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
 
         if street or housenumber:
             address = f"{street} {housenumber}".strip()
-            if postcode or city:
-                address += f", {postcode} {city}".strip()
+            ort = f"{postcode} {city}".strip()
+            if ort:
+                address += f", {ort}"
         else:
             address = KEINE_ADRESSE
 
