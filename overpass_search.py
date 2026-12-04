@@ -38,23 +38,27 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
     success_url = None
 
     # Alle Requests gleichzeitig (parallel) starten
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(endpoints)) as executor:
-        future_to_url = {
-            executor.submit(_fetch_from_endpoint, url, query, headers, 60): url 
-            for url in endpoints
-        }
-        
-        # Auf den ersten Server warten, der erfolgreich antwortet
-        for future in concurrent.futures.as_completed(future_to_url):
-            url = future_to_url[future]
-            try:
-                result_url, result_data = future.result()
-                success_url = result_url
-                data = result_data
-                print(f"🚀 Erster erfolgreicher Server: {success_url}")
-                break  # Wir haben unser Ergebnis, abbrechen und weiterverarbeiten!
-            except Exception as e:
-                print(f"⚠️ Server {url} hat zu lange gebraucht oder Fehler: {e}")
+    executor = concurrent.futures.ThreadPoolExecutor(max_workers=len(endpoints))
+    future_to_url = {
+        executor.submit(_fetch_from_endpoint, url, query, headers, 60): url
+        for url in endpoints
+    }
+
+    # Auf den ersten Server warten, der erfolgreich antwortet
+    for future in concurrent.futures.as_completed(future_to_url):
+        url = future_to_url[future]
+        try:
+            result_url, result_data = future.result()
+            success_url = result_url
+            data = result_data
+            print(f"🚀 Erster erfolgreicher Server: {success_url}")
+            break  # Wir haben unser Ergebnis, abbrechen und weiterverarbeiten!
+        except Exception as e:
+            print(f"⚠️ Server {url} hat zu lange gebraucht oder Fehler: {e}")
+
+    # Nicht auf die übrigen Server warten. Ein "with"-Block würde hier so lange
+    # blockieren, bis auch der langsamste Server fertig ist.
+    executor.shutdown(wait=False, cancel_futures=True)
 
     if not data:
         print("❌ Alle Overpass-Server sind aktuell nicht erreichbar.")
