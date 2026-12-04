@@ -1,11 +1,26 @@
 import concurrent.futures
 import requests
 
+
 def _fetch_from_endpoint(url, query, headers, timeout):
     """Hilfsfunktion für einen einzelnen Server-Request."""
     response = requests.post(url, data={'data': query}, headers=headers, timeout=timeout)
     response.raise_for_status()
     return url, response.json()
+
+
+def duplikat_schluessel(name, address):
+    """Legt fest, woran die Suche erkennt, dass zwei Einträge derselbe Betrieb sind.
+
+    Zwei Einträge mit demselben Schlüssel gelten als Duplikat, nur der erste bleibt.
+    name:    Name des Betriebs, z. B. "Bäckerei Schmidt"
+    address: fertige Adresse, z. B. "Königstraße 82-86, 32584 Löhne"
+             oder "Adresse nicht hinterlegt"
+    """
+    # TODO(human): Im Moment zählt nur der Name. Dadurch geht von zwei Filialen
+    # derselben Kette eine verloren (Beispiel Bäckerei Schmidt in Löhne).
+    return name
+
 
 def get_businesses_in_radius(lat, lon, radius_km=1.5):
     endpoints = [
@@ -13,9 +28,9 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
         "https://overpass.private.coffee/api/interpreter",
         "https://ovp.dresel.systems/api/interpreter"
     ]
-    
+
     radius_meters = int(radius_km * 1000)
-    
+
     # Timeout in der Query auf 60 Sekunden erhöht
     query = f"""
     [out:json][timeout:60];
@@ -27,13 +42,13 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
     );
     out body center;
     """
-    
+
     headers = {
         'User-Agent': 'MinijobMailer/1.0 (Schulprojekt)'
     }
-    
+
     print("Sende parallele Anfrage an alle 3 Overpass-Server...")
-    
+
     data = None
     success_url = None
 
@@ -66,35 +81,40 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
 
     # Daten verarbeiten
     businesses = []
-    seen_names = set()
-    
+    seen_keys = set()
+
     for element in data.get('elements', []):
         tags = element.get('tags', {})
         name = tags.get('name')
-        
-        if name and name not in seen_names:
-            seen_names.add(name)
-            
-            street = tags.get('addr:street', '')
-            housenumber = tags.get('addr:housenumber', '')
-            postcode = tags.get('addr:postcode', '')
-            city = tags.get('addr:city', '')
-            
-            if street or housenumber:
-                address = f"{street} {housenumber}".strip()
-                if postcode or city:
-                    address += f", {postcode} {city}".strip()
-            else:
-                address = "Adresse nicht hinterlegt"
-            
-            email = tags.get('email', tags.get('contact:email', None))
-            website = tags.get('website', tags.get('contact:website', None))
-            
-            businesses.append({
-                'name': name,
-                'address': address,
-                'email': email,
-                'website': website
-            })
-            
+
+        if not name:
+            continue
+
+        street = tags.get('addr:street', '')
+        housenumber = tags.get('addr:housenumber', '')
+        postcode = tags.get('addr:postcode', '')
+        city = tags.get('addr:city', '')
+
+        if street or housenumber:
+            address = f"{street} {housenumber}".strip()
+            if postcode or city:
+                address += f", {postcode} {city}".strip()
+        else:
+            address = "Adresse nicht hinterlegt"
+
+        key = duplikat_schluessel(name, address)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+
+        email = tags.get('email', tags.get('contact:email', None))
+        website = tags.get('website', tags.get('contact:website', None))
+
+        businesses.append({
+            'name': name,
+            'address': address,
+            'email': email,
+            'website': website
+        })
+
     return businesses
