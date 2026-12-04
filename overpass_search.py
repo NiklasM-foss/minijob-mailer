@@ -73,9 +73,6 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
         name = tags.get('name')
         
         if name and name not in seen_names:
-            if any(keyword in name.lower() for keyword in ["straße", "weg", "allee", "platz"]):
-                continue
-                
             seen_names.add(name)
             
             street = tags.get('addr:street', '')
