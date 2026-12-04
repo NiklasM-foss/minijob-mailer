@@ -1,49 +1,55 @@
 import os
-import time
-from urllib import response
 from dotenv import load_dotenv
 import requests
 
 load_dotenv()  # Load environment variables from .env file
+
+
 def get_coordinates(city):
+    """Fragt Nominatim nach einem Ort.
+
+    Rückgabe: (lat, lon) als Kommazahlen. Wenn kein Ort gefunden wird oder
+    die Anfrage fehlschlägt, kommt (None, None) zurück.
+    """
     # Load and normalize the debug variable from environment
-    debug = os.getenv("DEBUG", "false").lower()
-    if debug == "true":
-        city = input("Enter a city name: ")
+    debug = os.getenv("DEBUG", "false").lower() == "true"
 
     headers = {
         "User-Agent": "MinijobMailerBot/1.0 (info@niklasmetzger.de)",
-        "Referer": "https://github.com/nikla/minijob-mailer",
+        "Referer": "https://github.com/NiklasM-foss/minijob-mailer",
     }
 
-    response = requests.get(
-        "https://nominatim.openstreetmap.org/search",
-        params={"q": city, "format": "json"},
-        headers=headers,
-    )
+    try:
+        response = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": city, "format": "json", "limit": 1},
+            headers=headers,
+            timeout=10,
+        )
+    except requests.exceptions.RequestException as e:
+        print(f"Nominatim nicht erreichbar: {e}")
+        return None, None
 
-    if debug == "true":
+    if debug:
         print(f"Status Code: {response.status_code}")
         print(f"Response Text: {response.text}")
 
-    if response.status_code == 200:
-        try:
-            json_data = response.json()
-            if debug == "true":
-                print(json_data)
+    if response.status_code != 200:
+        print(f"Request failed or was blocked. Status code: {response.status_code}")
+        return None, None
 
-            # Check if the list contains any results
-            if json_data:
-                lat = json_data[0]["lat"]
-                lon = json_data[0]["lon"]
-                print(f"Latitude: {lat}, Longitude: {lon}")
-            else:
-                print(f"No coordinates found for city: '{city}'")
+    try:
+        json_data = response.json()
+    except requests.exceptions.JSONDecodeError:
+        print("Failed to decode response as JSON.")
+        return None, None
 
-        except requests.exceptions.JSONDecodeError:
-            print("Failed to decode response as JSON.")
-        else:
-            print(f"Request failed or was blocked. Status code: {response.status_code}")
+    # Check if the list contains any results
+    if not json_data:
+        print(f"No coordinates found for city: '{city}'")
+        return None, None
+
+    lat = float(json_data[0]["lat"])
+    lon = float(json_data[0]["lon"])
+    print(f"Latitude: {lat}, Longitude: {lon}")
     return lat, lon
-    
-
