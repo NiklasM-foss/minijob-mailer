@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block titel %}Vorlage{% endblock %}
+
+{% block inhalt %}
+<h1>Mail-Vorlage</h1>
+<p>
+    Du kannst Platzhalter wie <code>{firma}</code> und <code>{ort}</code> verwenden.
+    Die Vorschau zeigt sie im Moment noch unverändert, das Ausfüllen pro Betrieb wird noch eingebaut.
+</p>
+
+<form action="{{ url_for('vorlage') }}" method="post" class="vorlage">
+    <label for="betreff">Betreff</label>
+    <input type="text" id="betreff" name="betreff" value="{{ suche.vorlage.betreff }}">
+
+    <label for="text">Text</label>
+    <textarea id="text" name="text" rows="14">{{ suche.vorlage.text }}</textarea>
+
+    <button type="submit">Vorlage speichern</button>
+</form>
+
+<p class="klein">Wenn du die Vorlage änderst, werden alle Freigaben zurückgesetzt, weil sich der Text jeder Mail ändert.</p>
+<p><a href="{{ url_for('ergebnis') }}">Zu den Betrieben</a></p>
+{% endblock %}

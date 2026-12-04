@@ -132,6 +132,31 @@ def mail_speichern(nr):
     return redirect(f"{ziel}#b{nr}")
 
 
+@app.route("/vorlage", methods=["GET", "POST"])
+def vorlage():
+    suche = speicher.lade_suche()
+    if suche is None:
+        return redirect(url_for("index"))
+
+    hinweis = None
+    if request.method == "POST":
+        neu = {
+            "betreff": request.form.get("betreff", "").strip(),
+            "text": request.form.get("text", "").replace("\r\n", "\n").strip(),
+        }
+        if neu != suche["vorlage"]:
+            suche["vorlage"] = neu
+            # Freigegeben wurde der alte Text, deshalb gelten die Freigaben nicht mehr
+            for betrieb in suche["betriebe"]:
+                betrieb["freigegeben"] = False
+            speicher.speichere_suche(suche)
+            hinweis = "Vorlage gespeichert. Alle Freigaben wurden zurückgesetzt."
+        else:
+            hinweis = "Keine Änderung."
+
+    return render_template("vorlage.html", suche=suche, hinweis=hinweis)
+
+
 # 3. Die App starten
 if __name__ == "__main__":
     app.run(debug=True)
