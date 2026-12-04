@@ -1,6 +1,8 @@
 import concurrent.futures
 import requests
 
+KEINE_ADRESSE = "Adresse nicht hinterlegt"
+
 
 def _fetch_from_endpoint(url, query, headers, timeout):
     """Hilfsfunktion für einen einzelnen Server-Request."""
@@ -17,9 +19,12 @@ def duplikat_schluessel(name, address):
     address: fertige Adresse, z. B. "Königstraße 82-86, 32584 Löhne"
              oder "Adresse nicht hinterlegt"
     """
-    # TODO(human): Im Moment zählt nur der Name. Dadurch geht von zwei Filialen
-    # derselben Kette eine verloren (Beispiel Bäckerei Schmidt in Löhne).
-    return name
+    # Filialen einer Kette haben denselben Namen, aber verschiedene Adressen.
+    # Groß-/Kleinschreibung und doppelte Leerzeichen sollen keinen Unterschied machen.
+    name = " ".join(name.casefold().split())
+    if address == KEINE_ADRESSE:
+        return (name,)
+    return (name, " ".join(address.casefold().split()))
 
 
 def get_businesses_in_radius(lat, lon, radius_km=1.5):
@@ -81,7 +86,6 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
 
     # Daten verarbeiten
     businesses = []
-    seen_keys = set()
 
     for element in data.get('elements', []):
         tags = element.get('tags', {})
@@ -100,12 +104,7 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
             if postcode or city:
                 address += f", {postcode} {city}".strip()
         else:
-            address = "Adresse nicht hinterlegt"
-
-        key = duplikat_schluessel(name, address)
-        if key in seen_keys:
-            continue
-        seen_keys.add(key)
+            address = KEINE_ADRESSE
 
         email = tags.get('email', tags.get('contact:email', None))
         website = tags.get('website', tags.get('contact:website', None))
@@ -117,4 +116,20 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
             'website': website
         })
 
-    return businesses
+    # Doppeleinträge entfernen. Oft ist ein Betrieb in OpenStreetMap zweimal
+    # eingetragen, einmal mit Adresse und einmal ohne (z. B. als Punkt und als
+    # Gebäude). Deshalb kommen Einträge mit Adresse zuerst dran. Ein Eintrag
+    # ohne Adresse fällt weg, wenn es den Namen schon mit Adresse gibt.
+    businesses.sort(key=lambda b: b['address'] == KEINE_ADRESSE)
+
+    eindeutig = []
+    seen_keys = set()
+    for b in businesses:
+        key = duplikat_schluessel(b['name'], b['address'])
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        seen_keys.add(key[:1])  # nur der Name, damit fällt derselbe Betrieb ohne Adresse weg
+        eindeutig.append(b)
+
+    return eindeutig
