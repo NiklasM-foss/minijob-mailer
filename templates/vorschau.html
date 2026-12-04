@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block titel %}Vorschau {{ betrieb.name }}{% endblock %}
+
+{% block inhalt %}
+<h1>Vorschau: {{ betrieb.name }}</h1>
+<p>{{ betrieb.address }}</p>
+
+<div class="mail">
+    <p><strong>An:</strong> {{ betrieb.email or 'keine Mail-Adresse' }}</p>
+    <p><strong>Betreff:</strong> {{ betreff or 'kein Betreff' }}</p>
+    <div class="mailtext">{{ text or 'Die Vorlage ist noch leer.' }}</div>
+</div>
+
+{% if betrieb.freigegeben %}
+<p class="meldung hinweis">Diese Mail ist freigegeben.</p>
+<form action="{{ url_for('freigabe', nr=nr) }}" method="post">
+    <button type="submit" name="aktion" value="zuruecknehmen">Freigabe zurücknehmen</button>
+</form>
+{% elif fehlt %}
+<p class="meldung fehler">Freigabe noch nicht möglich. Es fehlt: {{ fehlt | join(', ') }}.</p>
+{% else %}
+<form action="{{ url_for('freigabe', nr=nr) }}" method="post">
+    <button type="submit" name="aktion" value="freigeben">Diese Mail freigeben</button>
+</form>
+{% endif %}
+
+<p class="blaettern">
+    {% if nr > 0 %}<a href="{{ url_for('vorschau', nr=nr - 1) }}">Vorheriger Betrieb</a>{% endif %}
+    {% if nr < letzte_nr %}<a href="{{ url_for('vorschau', nr=nr + 1) }}">Nächster Betrieb</a>{% endif %}
+    <a href="{{ url_for('ergebnis') }}#b{{ nr }}">Zur Liste</a>
+    <a href="{{ url_for('vorlage') }}">Vorlage bearbeiten</a>
+</p>
+{% endblock %}

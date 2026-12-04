@@ -9,7 +9,8 @@
 </p>
 <p>
     Gefundene Betriebe: <strong>{{ suche.betriebe | length }}</strong>,
-    mit Mail-Adresse: <strong>{{ anzahl_mail }}</strong>
+    mit Mail-Adresse: <strong>{{ anzahl_mail }}</strong>,
+    freigegeben: <strong>{{ anzahl_frei }}</strong>
 </p>
 <p>
     {% if nur_mail %}
@@ -28,6 +29,7 @@
                 <th>Adresse</th>
                 <th>E-Mail</th>
                 <th>Website</th>
+                <th>Mail</th>
             </tr>
         </thead>
         <tbody>
@@ -48,6 +50,10 @@
                     {% else %}
                     -
                     {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('vorschau', nr=nr) }}">Vorschau</a>
+                    {% if b.freigegeben %}<span class="frei">freigegeben</span>{% endif %}
                 </td>
             </tr>
             {% endfor %}

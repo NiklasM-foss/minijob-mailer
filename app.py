@@ -33,6 +33,15 @@ def ist_mail_adresse(text):
     return not domain.startswith(".") and not domain.endswith(".")
 
 
+def fuelle_vorlage(text, betrieb, ort):
+    """Einbaustelle für das Ausfüllen der Platzhalter (AP4, Misha).
+
+    Bis die Vorlagen-Funktion aus AP4 da ist, zeigt die Vorschau den Text
+    unverändert, also noch mit den Platzhaltern.
+    """
+    return text
+
+
 def hole_suche_und_betrieb(nr):
     """Lädt die gespeicherte Suche und den Betrieb mit der Nummer nr (ab 0)."""
     suche = speicher.lade_suche()
@@ -155,6 +164,48 @@ def vorlage():
             hinweis = "Keine Änderung."
 
     return render_template("vorlage.html", suche=suche, hinweis=hinweis)
+
+
+@app.route("/betrieb/<int:nr>")
+def vorschau(nr):
+    suche, betrieb = hole_suche_und_betrieb(nr)
+    vorlage = suche["vorlage"]
+
+    # Was fehlt noch, bevor diese Mail freigegeben werden darf?
+    fehlt = []
+    if not betrieb["email"]:
+        fehlt.append("eine Mail-Adresse für diesen Betrieb")
+    if not vorlage["betreff"]:
+        fehlt.append("ein Betreff in der Vorlage")
+    if not vorlage["text"]:
+        fehlt.append("ein Text in der Vorlage")
+
+    return render_template(
+        "vorschau.html",
+        suche=suche,
+        nr=nr,
+        betrieb=betrieb,
+        betreff=fuelle_vorlage(vorlage["betreff"], betrieb, suche["ort"]),
+        text=fuelle_vorlage(vorlage["text"], betrieb, suche["ort"]),
+        fehlt=fehlt,
+        letzte_nr=len(suche["betriebe"]) - 1,
+    )
+
+
+@app.route("/betrieb/<int:nr>/freigabe", methods=["POST"])
+def freigabe(nr):
+    suche, betrieb = hole_suche_und_betrieb(nr)
+    vorlage = suche["vorlage"]
+
+    if request.form.get("aktion") == "freigeben":
+        # Ohne Adresse, Betreff und Text gibt es nichts freizugeben
+        if betrieb["email"] and vorlage["betreff"] and vorlage["text"]:
+            betrieb["freigegeben"] = True
+    else:
+        betrieb["freigegeben"] = False
+
+    speicher.speichere_suche(suche)
+    return redirect(url_for("vorschau", nr=nr))
 
 
 # 3. Die App starten
