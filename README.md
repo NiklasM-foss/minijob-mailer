@@ -20,12 +20,18 @@ Entwickelt wird das Projekt von Misha (Mykhailo Panchenko) und Niklas (Niklas Me
 - Ort über die Nominatim-API in Koordinaten umwandeln
 - Betriebe in einem frei wählbaren Umkreis über Overpass suchen
 - Name, Adresse, Website und E-Mail-Adresse der gefundenen Einträge anzeigen
+- Weboberfläche im Browser: suchen, fehlende Mail-Adressen von Hand nachtragen,
+  Mail-Vorlage eingeben, Vorschau ansehen und jede Mail einzeln freigeben
+- Die letzte Suche wird als JSON-Datei gespeichert und muss nicht neu geladen werden
 - Eine Testmail über Gmail-SMTP versenden
 
 | Datei | Aufgabe |
 |---|---|
 | `citycoordinates.py` | Ermittelt Längen- und Breitengrad für einen Ortsnamen |
 | `overpass_search.py` | Sucht Shops und ausgewählte Gastronomie-/Dienstleistungseinträge |
+| `app.py` | Weboberfläche mit Flask: Suche, Betriebsliste, Vorlage, Vorschau und Freigabe |
+| `speicher.py` | Speichert die aktuelle Suche mit Vorlage und Freigaben in `daten/suche.json` |
+| `templates/`, `static/` | HTML-Seiten und Stylesheet der Weboberfläche |
 | `main.py` | Konsolenprogramm zum Zusammenspiel von Orts- und Betriebssuche |
 | `test.py` | Sendet eine einfache Testmail an die konfigurierte Adresse |
 
@@ -86,6 +92,19 @@ Verifizierung erstellt werden. Den Namen des Gmail-Kontos nicht in
 öffentliche Repositories oder Commits aufnehmen.
 
 ## Starten
+
+Weboberfläche:
+
+```bash
+python app.py
+```
+
+Danach im Browser `http://127.0.0.1:5000` öffnen. Eine Suche kann bis zu einer
+Minute dauern. Das Ergebnis liegt danach in `daten/suche.json`. Dieser Ordner
+bleibt lokal und wird nicht ins Repository hochgeladen.
+
+Der Versand der freigegebenen Mails ist noch nicht eingebaut. Auch die
+Platzhalter der Vorlage werden in der Vorschau noch nicht ausgefüllt.
 
 Betriebssuche im Konsolenmodus:
 
