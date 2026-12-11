@@ -12,8 +12,8 @@ Entwickelt wird das Projekt von Misha (Mykhailo Panchenko) und Niklas (Niklas Me
 
 | Person | Schwerpunkt |
 |---|---|
-| Niklas Metzger | Betriebssuche über OpenStreetMap, Konsolenprogramm |
-| Mykhailo Panchenko | Mail-Versand über SMTP |
+| Niklas Metzger | Betriebssuche über OpenStreetMap, Weboberfläche (Suche, Mail-Adressen, Vorlage, Vorschau, Freigabe), README |
+| Mykhailo Panchenko | Mail-Versand über SMTP, KI-Personalisierung der Mails, Versand-Warteschlange |
 
 ## Aktueller Funktionsumfang
 
@@ -37,7 +37,7 @@ Entwickelt wird das Projekt von Misha (Mykhailo Panchenko) und Niklas (Niklas Me
 
 ## Voraussetzungen
 
-- Python 3
+- Python 3 (getestet mit Python 3.13)
 - Internetzugang
 - Für den Mail-Test: ein Gmail-Konto mit App-Passwort
 
@@ -103,8 +103,19 @@ Danach im Browser `http://127.0.0.1:5000` öffnen. Eine Suche kann bis zu einer
 Minute dauern. Das Ergebnis liegt danach in `daten/suche.json`. Dieser Ordner
 bleibt lokal und wird nicht ins Repository hochgeladen.
 
-Der Versand der freigegebenen Mails ist noch nicht eingebaut. Auch die
-Platzhalter der Vorlage werden in der Vorschau noch nicht ausgefüllt.
+So wird das Tool bedient:
+
+1. Ort und Umkreis eingeben und auf **Suchen** klicken.
+2. In der Liste fehlende Mail-Adressen von Hand nachtragen und **Speichern**.
+   Der Link **Nur Betriebe mit Mail-Adresse zeigen** blendet den Rest aus.
+3. Unter **Vorlage** Betreff und Text der Mail eingeben.
+4. Bei einem Betrieb auf **Vorschau** klicken, die Mail prüfen und **freigeben**.
+   Mit **Nächster Betrieb** geht es weiter.
+
+Ändert man danach die Vorlage oder eine Mail-Adresse, wird die Freigabe
+zurückgenommen, weil sich die Mail geändert hat. Eine neue Suche ersetzt die
+gespeicherte. Der Haken **Neu von OpenStreetMap laden** erzwingt eine neue
+Abfrage, auch wenn dieselbe Suche schon gespeichert ist.
 
 Betriebssuche im Konsolenmodus:
 
@@ -123,6 +134,20 @@ python test.py
 
 Bei Erfolg zeigt das Programm `Gesendet`, bei einem Fehler `Fehler:` mit
 der Fehlermeldung.
+
+## Projektstand
+
+| Teil | Stand |
+|---|---|
+| Ortssuche und Betriebssuche | fertig |
+| Weboberfläche: Suche, Mail-Adressen nachtragen, Vorlage, Vorschau, Freigabe | fertig |
+| KI-Personalisierung (`ki_personalisierung.py`) | auf dem Branch `feature/ki-personalisierung`, noch nicht in `main` |
+| Versand mit Pause und Limit (`mailer.py`, `warteschlange.py`) | auf dem Branch `feature/ki-personalisierung`, noch nicht in `main` |
+| Versand und Statusanzeige in der Weboberfläche | offen |
+
+Die Vorschau zeigt die Vorlage im Moment unverändert. Die Stelle, an der die
+Personalisierung eingebaut wird, ist die Funktion `fuelle_vorlage` in `app.py`.
+Die freigegebenen Betriebe liefert `speicher.freigegebene_betriebe()`.
 
 ## Hinweise zu den APIs
 
