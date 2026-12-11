@@ -1,3 +1,4 @@
+"""Sucht über die Overpass-API (OpenStreetMap) Betriebe im Umkreis um einen Punkt."""
 import concurrent.futures
 import requests
 
@@ -28,6 +29,13 @@ def duplikat_schluessel(name, address):
 
 
 def get_businesses_in_radius(lat, lon, radius_km=1.5):
+    """Gibt eine Liste von Betrieben im Umkreis zurück.
+
+    Jeder Betrieb ist ein Dictionary mit den Schlüsseln name, address, email
+    und website. Fehlende Mail-Adressen oder Websites sind None. Sind alle
+    Server nicht erreichbar, kommt eine leere Liste zurück.
+    """
+    # Drei öffentliche Overpass-Server, weil einzelne oft überlastet sind
     endpoints = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
@@ -36,7 +44,9 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
 
     radius_meters = int(radius_km * 1000)
 
-    # Timeout in der Query auf 60 Sekunden erhöht
+    # Gesucht werden Läden (shop) und Gastronomie, Supermärkte, Bäckereien und
+    # Apotheken (amenity). Bei Gebäuden (way) liefert "out center" einen Mittelpunkt.
+    # [timeout:60] ist die Zeit, die der Server höchstens rechnen darf.
     query = f"""
     [out:json][timeout:60];
     (
@@ -72,7 +82,7 @@ def get_businesses_in_radius(lat, lon, radius_km=1.5):
             success_url = result_url
             data = result_data
             print(f"🚀 Erster erfolgreicher Server: {success_url}")
-            break  # Wir haben unser Ergebnis, abbrechen und weiterverarbeiten!
+            break  # Ergebnis da, die anderen Server werden nicht mehr gebraucht
         except Exception as e:
             print(f"⚠️ Server {url} hat zu lange gebraucht oder Fehler: {e}")
 
