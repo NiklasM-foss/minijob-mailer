@@ -1,3 +1,4 @@
+"""Konsolenprogramm: Betriebssuche ohne Weboberfläche, zum schnellen Testen."""
 from citycoordinates import get_coordinates
 from overpass_search import get_businesses_in_radius
 

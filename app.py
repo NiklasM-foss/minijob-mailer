@@ -1,3 +1,15 @@
+"""Weboberfläche des Minijob Mailers (Flask).
+
+Seiten:
+  /                        Suchformular
+  /suche (POST)            Ort und Umkreis suchen, Ergebnis speichern
+  /ergebnis                Betriebsliste, Mail-Adressen nachtragen
+  /vorlage                 Betreff und Text der Mail-Vorlage
+  /betrieb/<nr>            Vorschau einer Mail und Freigabe
+
+Alles, was zwischen zwei Seitenaufrufen erhalten bleiben muss, steht in
+daten/suche.json (siehe speicher.py).
+"""
 from flask import Flask, abort, redirect, render_template, request, url_for
 import citycoordinates
 import overpass_search
