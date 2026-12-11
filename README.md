@@ -33,6 +33,9 @@ Entwickelt wird das Projekt von Misha (Mykhailo Panchenko) und Niklas (Niklas Me
 | `speicher.py` | Speichert die aktuelle Suche mit Vorlage und Freigaben in `daten/suche.json` |
 | `templates/`, `static/` | HTML-Seiten und Stylesheet der Weboberfläche |
 | `main.py` | Konsolenprogramm zum Zusammenspiel von Orts- und Betriebssuche |
+| `mailer.py` | `sende_mail()`: verschickt eine Mail über Gmail-SMTP |
+| `warteschlange.py` | Verschickt eine Liste von Mails nacheinander mit Bestätigung, Pause und Limit (im Terminal) |
+| `ki_personalisierung.py` | `personalisiere()`: lässt Betreff, Einleitung und Schluss je Betrieb von der NVIDIA-API schreiben |
 | `test.py` | Sendet eine einfache Testmail an die konfigurierte Adresse |
 
 ## Voraussetzungen
@@ -86,6 +89,7 @@ cp .env.example .env
 | `DEBUG` | Bei `true` gibt `citycoordinates.py` zusätzliche Debug-Ausgaben aus |
 | `SMTP_USER` | Gmail-Adresse für den SMTP-Login und Empfänger der Testmail |
 | `SMTP_PASS` | Gmail-App-Passwort, nicht das normale Konto-Passwort |
+| `NVIDIA_API_KEY` | Schlüssel für die NVIDIA-API, nur für die KI-Personalisierung nötig |
 
 Das App-Passwort muss in den Google-Kontoeinstellungen in der zweistufigen
 Verifizierung erstellt werden. Den Namen des Gmail-Kontos nicht in
@@ -141,8 +145,8 @@ der Fehlermeldung.
 |---|---|
 | Ortssuche und Betriebssuche | fertig |
 | Weboberfläche: Suche, Mail-Adressen nachtragen, Vorlage, Vorschau, Freigabe | fertig |
-| KI-Personalisierung (`ki_personalisierung.py`) | auf dem Branch `feature/ki-personalisierung`, noch nicht in `main` |
-| Versand mit Pause und Limit (`mailer.py`, `warteschlange.py`) | auf dem Branch `feature/ki-personalisierung`, noch nicht in `main` |
+| KI-Personalisierung (`ki_personalisierung.py`) | fertig als Funktion, in der Vorschau noch nicht eingebaut |
+| Versand mit Pause und Limit (`mailer.py`, `warteschlange.py`) | läuft im Terminal, noch nicht an die Freigaben der Weboberfläche angeschlossen |
 | Versand und Statusanzeige in der Weboberfläche | offen |
 
 Die Vorschau zeigt die Vorlage im Moment unverändert. Die Stelle, an der die
