@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block titel %}Versand{% endblock %}
+
+{% block kopf %}
+{% if laeuft %}<meta http-equiv="refresh" content="5">{% endif %}
+{% endblock %}
+
+{% block inhalt %}
+<h1>Versand</h1>
+
+{% if test_empfaenger %}
+<p class="meldung hinweis">Testmodus: Alle Mails gehen an {{ test_empfaenger }}, nicht an die Betriebe.</p>
+{% else %}
+<p class="meldung fehler">Achtung: Die Mails gehen an die echten Adressen der Betriebe.</p>
+{% endif %}
+
+<p>
+    Freigegeben: <strong>{{ zeilen | length }}</strong>,
+    gesendet: <strong>{{ anzahl.gesendet }}</strong>,
+    offen: <strong>{{ anzahl.offen }}</strong>,
+    Fehler: <strong>{{ anzahl.fehler }}</strong>
+</p>
+<p>Zwischen zwei Mails wartet das Programm {{ pause }} Sekunden, pro Start werden höchstens {{ limit }} Mails gesendet.</p>
+
+{% if laeuft %}
+<p class="meldung hinweis">Der Versand läuft. Diese Seite lädt sich alle 5 Sekunden neu.</p>
+{% else %}
+<form action="{{ url_for('versand_start') }}" method="post">
+    <button type="submit">Versand starten</button>
+</form>
+{% endif %}
+
+{% if zeilen %}
+<div class="tabelle">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Mail-Adresse</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in zeilen %}
+            <tr>
+                <td>{{ b.name }}</td>
+                <td>{{ b.email }}</td>
+                <td>
+                    {{ b.status or 'offen' }}
+                    {% if b.fehler %}<br><small>{{ b.fehler }}</small>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Noch keine Mail freigegeben. Gib unter Betriebe &rarr; Vorschau Mails frei.</p>
+{% endif %}
+{% endblock %}
