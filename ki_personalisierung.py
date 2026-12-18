@@ -27,28 +27,41 @@ def personalisiere(betrieb, haupttext):
     {"name": "Café X", "address": "...", "email": "...", "website": "..."}
     Gibt Betreff und fertigen Mailtext zurück."""
 
-    # Was wir über den Betrieb wissen
+    # Betrieb infos
     firma = "Name: " + betrieb["name"] + "\nAdresse: " + betrieb["address"]
 
     aufgabe = "Firma:\n" + firma + "\n\nText des Bewerbers:\n" + haupttext
 
-    # an die KI senden
-    antwort = requests.post(
-        URL,
-        headers={"Authorization": "Bearer " + API_KEY},
-        json={
-            "model": MODELL,
-            "messages": [
-                {"role": "system", "content": REGELN},
-                {"role": "user", "content": aufgabe},
-            ],
-        },
-        timeout=120,
-    )
+    teile = None  # bleibt None, wenn die KI keine brauchbare Antwort liefert
 
-    # Antwort der KI auslesen
-    ki_text = antwort.json()["choices"][0]["message"]["content"]
-    teile = json.loads(ki_text)
+    # KI fragen, höchstens 2 Versuche
+    for versuch in range(2):
+        antwort = requests.post(
+            URL,
+            headers={"Authorization": "Bearer " + API_KEY},
+            json={
+                "model": MODELL,
+                "messages": [
+                    {"role": "system", "content": REGELN},
+                    {"role": "user", "content": aufgabe},
+                ],
+            },
+            timeout=120,
+        )
+        ki_text = antwort.json()["choices"][0]["message"]["content"]
+
+        # Antwort prüfen: gültiges JSON mit allen drei Feldern?
+        try:
+            gefunden = json.loads(ki_text)
+        except json.JSONDecodeError:
+            gefunden = {}
+        if isinstance(gefunden, dict) and "betreff" in gefunden and "einleitung" in gefunden and "schluss" in gefunden:
+            teile = gefunden
+            break  # gute Antwort -> fertig
+
+    # Auch der zweite Versuch war schlecht -> klare Fehlermeldung
+    if teile is None:
+        raise ValueError("KI-Antwort unbrauchbar:\n" + ki_text)
 
     # Mail zusammenbauen
     text = (
@@ -60,7 +73,7 @@ def personalisiere(betrieb, haupttext):
     return {"betreff": teile["betreff"], "text": text}
 
 
-# Test: nur wenn man diese Datei direkt startet
+# Test
 if __name__ == "__main__":
     with open("haupttext.txt", encoding="utf-8") as datei:
         haupttext = datei.read().strip()

@@ -2,7 +2,7 @@ import time
 
 from mailer import sende_mail
 
-PAUSE_SEKUNDEN = 60  # Wartezeit zwischen zwei Mails
+PAUSE_SEKUNDEN = 90  # Wartezeit zwischen zwei Mails
 TAGESLIMIT = 20      # höchstens so viele Mails pro Programmstart
 
 

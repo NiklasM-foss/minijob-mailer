@@ -14,6 +14,7 @@ from flask import Flask, abort, redirect, render_template, request, url_for
 import citycoordinates
 import overpass_search
 import speicher
+import versand
 
 # 1. Das App-Objekt erstellen
 app = Flask(__name__)
@@ -147,6 +148,7 @@ def mail_speichern(nr):
     if neue_mail != betrieb["email"]:
         betrieb["email"] = neue_mail
         betrieb["freigegeben"] = False  # die Freigabe galt für die alte Adresse
+        betrieb["status"] = "offen"     # an die neue Adresse wurde noch nichts gesendet
         speicher.speichere_suche(suche)
 
     ziel = url_for("ergebnis", nur_mail=request.args.get("nur_mail"))
@@ -218,6 +220,43 @@ def freigabe(nr):
 
     speicher.speichere_suche(suche)
     return redirect(url_for("vorschau", nr=nr))
+
+
+# ---------------------------------------------------------------- Versand und Status (AP8)
+
+@app.route("/versand")
+def versand_seite():
+    suche = speicher.lade_suche()
+    if suche is None:
+        return redirect(url_for("index"))
+
+    # Nur die freigegebenen Betriebe interessieren hier
+    zeilen = [b for b in suche["betriebe"] if b["freigegeben"]]
+    anzahl = {"offen": 0, "gesendet": 0, "fehler": 0}
+    for betrieb in zeilen:
+        status = betrieb.get("status", "offen")
+        anzahl[status] = anzahl.get(status, 0) + 1
+
+    return render_template(
+        "versand.html",
+        suche=suche,
+        zeilen=zeilen,
+        anzahl=anzahl,
+        laeuft=versand.laeuft,
+        test_empfaenger=versand.TEST_EMPFAENGER,
+        pause=versand.PAUSE_SEKUNDEN,
+        limit=versand.TAGESLIMIT,
+    )
+
+
+@app.route("/versand/start", methods=["POST"])
+def versand_start():
+    suche = speicher.lade_suche()
+    if suche is None:
+        return redirect(url_for("index"))
+    if versand.noch_zu_senden(suche):
+        versand.starte_versand()
+    return redirect(url_for("versand_seite"))
 
 
 # 3. Die App starten

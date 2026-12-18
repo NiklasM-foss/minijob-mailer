@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titel %}Minijob Mailer{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block kopf %}{% endblock %}
 </head>
 <body>
     <nav>
@@ -12,6 +13,7 @@
         <a href="{{ url_for('index') }}">Suche</a>
         <a href="{{ url_for('ergebnis') }}">Betriebe</a>
         <a href="{{ url_for('vorlage') }}">Vorlage</a>
+        <a href="{{ url_for('versand_seite') }}">Versand</a>
     </nav>
 
     {% if fehler %}
